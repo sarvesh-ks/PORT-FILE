@@ -1,0 +1,514 @@
+new
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JEEVAN | Motion Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --brand: #f4a261; --bg: #050505; }
+        body { background-color: var(--bg); color: #fff; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        .heading-font { font-family: 'Archivo Black', sans-serif; text-transform: uppercase; }
+
+        /* Insane Mouse Light Effect */
+        #mouse-light {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: radial-gradient(600px circle at var(--x) var(--y), rgba(244, 162, 97, 0.08), transparent 80%);
+            z-index: 0; pointer-events: none;
+        }
+
+        /* Video card base */
+        .video-card {
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            transform: translateZ(0);
+        }
+
+        .video-card:hover,
+        .video-card.is-active {
+            transform: scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .preview-video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+            background: #000;
+        }
+
+        .video-card.is-playing .preview-video,
+        .video-card.is-paused .preview-video,
+        .video-card.is-ready .preview-video {
+            opacity: 1;
+        }
+
+        .tool-group {
+            border: 2px solid rgba(244,162,97,0.4);
+            border-radius: 2rem;
+            padding: 1.5rem;
+            background: radial-gradient(circle at top left, rgba(244,162,97,0.15), rgba(15,15,20,0.75) 60%);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.52);
+            transition: border-color 0.3s ease, transform 0.3s ease;
+        }
+
+        .tool-group:hover {
+            border-color: rgba(244,162,97,0.7);
+            transform: translateY(-2px);
+        }
+
+        .tools-grid {
+            gap: 1rem;
+        }
+
+        .tool-card,
+        .tools-grid > div {
+            border: none;
+            box-shadow: 0 8px 22px rgba(0,0,0,0.35);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+
+        .tool-card:hover,
+        .tools-grid > div:hover {
+            transform: translateY(-5px);
+            border-color: rgba(244,162,97,0.85);
+            box-shadow: 0 18px 34px rgba(0,0,0,0.55);
+        }
+
+        .tool-card img,
+        .tools-grid > div img {
+            transition: transform 0.25s ease;
+        }
+
+        .tool-card:hover img,
+        .tools-grid > div:hover img {
+            transform: scale(1.08) rotate(1deg);
+        }
+
+        .placeholder-img,
+        .video-skeleton {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.25s ease;
+}
+
+/* ✅ remove gray overlay */
+.placeholder-img {
+    background: transparent;
+}
+
+        .video-card.is-playing .placeholder-img,
+        .video-card.is-paused .placeholder-img,
+        .video-card.is-ready .placeholder-img,
+        .video-card.is-playing .video-skeleton,
+        .video-card.is-paused .video-skeleton,
+        .video-card.is-ready .video-skeleton {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .mute-toggle {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            z-index: 20;
+            border: 1px solid rgba(244,166,97,0.9);
+            background: rgba(15, 15, 15, 0.75);
+            color: #f4a261;
+            width: 2rem;
+            height: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .mute-toggle:hover {
+            transform: scale(1.05);
+            background: rgba(244,162,97,0.22);
+        }
+
+        .video-skeleton {
+            background: linear-gradient(90deg, rgba(30,30,30,0.8), rgba(80,80,80,0.85), rgba(30,30,30,0.8));
+            animation: skeleton-loading 1.2s infinite;
+            z-index: 0;
+        }
+
+        @keyframes skeleton-loading {
+            0% { background-position: -170px 0; }
+            100% { background-position: 170px 0; }
+        }
+
+        .video-overlay,
+        .control-panel {
+            display: none !important;
+        }
+
+        .placeholder-img p {
+            opacity: 0.12;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-thumb { background: var(--brand); border-radius: 10px; }
+
+        /* Glass Nav */
+        nav { backdrop-filter: blur(15px); border-bottom: 1px solid rgba(255,255,255,0.1); }
+
+        /* Mobile adjust */
+        @media (max-width: 768px) {
+            .video-card:hover {
+                transform: none;
+            }
+
+            .video-card {
+                border-width: 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="mouse-light"></div>
+
+    <nav class="fixed top-0 w-full z-50 px-8 py-4 flex justify-between items-center">
+        <div class="heading-font text-2xl text-[#f4a261]">JEEVAN</div>
+        <div class="flex gap-8 text-xs font-bold uppercase tracking-widest">
+            <a href="#home" class="hover:text-[#f4a261] transition">Home</a>
+            <a href="#works" class="hover:text-[#f4a261] transition">Works</a>
+            <a href="#tools" class="hover:text-[#f4a261] transition">Tools</a>
+            <a href="#about" class="hover:text-[#f4a261] transition">About</a>
+        </div>
+    </nav>
+
+    <section id="home" class="relative h-screen flex flex-col items-center justify-center text-center px-6">
+        <div data-aos="zoom-out" data-aos-duration="1500">
+            <h2 class="text-[#f4a261] font-bold tracking-[0.3em] mb-4">ESTD 2025</h2>
+            <h1 class="heading-font text-7xl md:text-[10rem] leading-none text-white">JEEVAN</h1>
+            <p class="text-xl md:text-2xl font-light italic text-zinc-400">Video Editor,Motion Graphics & Visual Storytelling</p>
+        </div>
+        <div class="absolute bottom-10 animate-bounce text-[#f4a261]">↓</div>
+    </section>
+
+    <section id="works" class="py-20 px-6 max-w-6xl mx-auto relative z-10">
+        <h2 class="heading-font text-4xl mb-12 border-l-8 border-[#f4a261] pl-6" data-aos="fade-right">Vertical Edits</h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-24">
+            <div class="video-card bg-zinc-900 rounded-3xl overflow-hidden aspect-[9/16] h-[500px] md:h-[600px] relative border-[6px] border-[#f4a261] shadow-2xl" data-aos="fade-up">
+                <div class="video-skeleton"></div>
+                <video class="preview-video" loop playsinline muted preload="none" poster="" data-src="Comp 2_1.mp4">
+                    <source src="Comp 2_1.mp4" type="video/mp4">
+                </video>
+                <div class="placeholder-img absolute inset-0 flex items-center justify-center bg-zinc-800">
+                    <p class="heading-font opacity-20">Hover to Preview</p>
+                </div>
+                <div class="absolute bottom-6 left-6 pointer-events-none">
+                    <p class="text-[10px] uppercase tracking-widest text-[#f4a261]">Vertical / 01</p>
+                    <h3 class="text-2xl font-bold">Motion Graphics</h3>
+                </div>
+            </div>
+
+            <div class="video-card bg-zinc-900 rounded-3xl overflow-hidden aspect-[9/16] h-[500px] md:h-[600px] relative border-[6px] border-[#f4a261] shadow-2xl" data-aos="fade-up" data-aos-delay="200">
+                <div class="video-skeleton"></div>
+                <video class="preview-video" loop playsinline muted preload="none" poster="" data-src="A2D text video.mp4">
+                    <source src="A2D text video.mp4" type="video/mp4">
+                </video>
+                <div class="placeholder-img absolute inset-0 flex items-center justify-center bg-zinc-800">
+                    <p class="heading-font opacity-20">Hover to Preview</p>
+                </div>
+
+                <div class="absolute bottom-6 left-6 pointer-events-none">
+                    <p class="text-[10px] uppercase tracking-widest text-[#f4a261]">Vertical / 02</p>
+                    <h3 class="text-2xl font-bold">Dynamic Reel Edit</h3>
+                </div>
+            </div>
+
+             <div class="video-card bg-zinc-900 rounded-3xl overflow-hidden aspect-[9/16] h-[500px] md:h-[600px] relative border-[6px] border-[#f4a261] shadow-2xl" data-aos="fade-up" data-aos-delay="200">
+                <div class="video-skeleton"></div>
+                <video class="preview-video" loop playsinline muted preload="none" poster="" data-src="videoframe_12519.mp4">
+                    <source src="videoframe_12519.mp4" type="video/mp4">
+                </video>
+                <div class="placeholder-img absolute inset-0 flex items-center justify-center bg-zinc-800">
+                    <p class="heading-font opacity-20">Hover to Preview</p>
+                </div>
+                <div class="absolute bottom-6 left-6 pointer-events-none">
+                    <p class="text-[10px] uppercase tracking-widest text-[#f4a261]">Vertical / 02</p>
+                    <h3 class="text-2xl font-bold">Dynamic Reel Edit</h3>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="heading-font text-4xl mb-12 border-l-8 border-white pl-6" data-aos="fade-right">Showreels</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-22">
+            <div class="video-card bg-zinc-900 rounded-3xl overflow-hidden aspect-[16/9] h-[100px] md:h-[300px] video relative border-[6px] border-[#f4a261]" data-aos="flip-up">
+                <div class="video-skeleton"></div>
+                <video class="preview-video" loop playsinline muted preload="none" poster="" data-src="vj final.mp4">
+                    <source src="vj final.mp4" type="video/mp4">
+                </video>
+                <div class="placeholder-img absolute inset-0 flex items-center justify-center bg-zinc-800"></div>
+            </div>
+
+            <div class="video-card bg-zinc-900 rounded-3xl overflow-hidden aspect-[16/9] h-[100px] md:h-[300px] video relative border-[6px] border-[#f4a261]" data-aos="flip-up" data-aos-delay="200">
+                <div class="video-skeleton"></div>
+                <video class="preview-video" loop playsinline muted preload="none" poster="" data-src="Main Comp_1.mp4">
+                    <source src="Main Comp_1.mp4" type="video/mp4">
+                </video>
+                <div class="placeholder-img absolute inset-0 flex items-center justify-center bg-zinc-800"></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-20 px-6 relative z-10" id="tools">
+        <section class="py-20 px-6 relative z-10 bg-zinc-950/50">
+        <div class="max-w-6xl mx-auto tool-group">
+            <div class="flex items-center justify-between gap-4 mb-8">
+                <h2 class="heading-font text-3xl text-center md:text-left border-l-8 border-[#f4a261] pl-6" data-aos="fade-right">Technical Arsenal</h2>
+                <span class="text-xs uppercase tracking-widest font-bold text-[#f4a261] bg-[#f4a261]/10 px-3 py-1 rounded-full shadow-sm">Trusted Toolkit</span>
+            </div>
+            
+            <div class="tools-grid grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
+                
+                <div class="bg-zinc-900 p-6 rounded-2xl flex flex-col items-center justify-center gap-3 hover:border-[#f4a261] hover:-translate-y-1 transition-all shadow-xl" data-aos="zoom-in">
+                    <img src="Adobe_After_Effects_CC_2026_icon.svg.png" alt="After Effects Logo" class="h-12 w-12 object-contain">
+                    <h3 class="text-[10px] font-bold uppercase tracking-wider text-zinc-300">After Effects</h3>
+                </div>
+
+                <div class="bg-zinc-900 p-6 rounded-2xl flex flex-col items-center justify-center gap-3 hover:border-[#f4a261] hover:-translate-y-1 transition-all shadow-xl" data-aos="zoom-in" data-aos-delay="100">
+                    <img src="pr.png" alt="Premiere Pro Logo" class="h-12 w-12 object-contain">
+                    <h3 class="text-[10px] font-bold uppercase tracking-wider text-zinc-300">Premiere Pro</h3>
+                </div>
+
+                <div class="bg-zinc-900 p-6 rounded-2xl flex flex-col items-center justify-center gap-3 hover:border-[#f4a261] hover:-translate-y-1 transition-all shadow-xl" data-aos="zoom-in" data-aos-delay="100">
+                    <img src="DaVinci_Resolve_Studio.png" alt="Premiere Pro Logo" class="h-12 w-12 object-contain">
+                    <h3 class="text-[10px] font-bold uppercase tracking-wider text-zinc-300">Davinci Resolve</h3>
+                </div>
+
+                <div class="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl flex flex-col items-center justify-center gap-3 hover:border-[#f4a261] hover:-translate-y-1 transition-all shadow-xl" data-aos="zoom-in" data-aos-delay="100">
+                    <img src="6834b114e10892cb5f71bf4d_capcut-logo.png" alt="Premiere Pro Logo" class="h-12 w-12 object-contain">
+                    <h3 class="text-[10px] font-bold uppercase tracking-wider text-zinc-300">Capcut</h3>
+                </div>
+
+                <div class="bg-zinc-900 p-6 rounded-2xl flex flex-col items-center justify-center gap-3 hover:border-[#f4a261] hover:-translate-y-1 transition-all shadow-xl" data-aos="zoom-in" data-aos-delay="200">
+                    <img src="adobe-photoshop-logo-2015-2019.png" alt="Photoshop Logo" class="h-12 w-12 object-contain">
+                    <h3 class="text-[10px] font-bold uppercase tracking-wider text-zinc-300">Photoshop</h3>
+                </div>
+
+                <div class="bg-zinc-900 p-6 rounded-2xl flex flex-col items-center justify-center gap-3 hover:border-[#f4a261] hover:-translate-y-1 transition-all shadow-xl" data-aos="zoom-in" data-aos-delay="300">
+                    <img src="canvaaaaa.png" alt="Canva Logo" class="h-12 w-12 object-contain">
+                    <h3 class="text-[10px] font-bold uppercase tracking-wider text-zinc-300">Canva</h3>
+                </div>
+
+                <div class="bg-zinc-900 p-6 rounded-2xl flex flex-col items-center justify-center gap-3 hover:border-[#f4a261] hover:-translate-y-1 transition-all shadow-xl" data-aos="zoom-in" data-aos-delay="400">
+                    <img src="Figma-Logo.png" alt="Figma Logo" class="h-12 w-12 object-contain">
+                    <h3 class="text-[10px] font-bold uppercase tracking-wider text-zinc-300">Figma</h3>
+                </div>
+
+                <div class="bg-zinc-900 p-6 rounded-2xl flex flex-col items-center justify-center gap-3 hover:border-[#f4a261] hover:-translate-y-1 transition-all shadow-xl" data-aos="zoom-in" data-aos-delay="500">
+                    <img src="illlll.png" alt="Illustrator Logo" class="h-12 w-12 object-contain">
+                    <h3 class="text-[10px] font-bold uppercase tracking-wider text-zinc-300">Illustrator</h3>
+                </div>
+
+                <div class="bg-zinc-900 p-6 rounded-2xl flex flex-col items-center justify-center gap-3 hover:border-[#f4a261] hover:-translate-y-1 transition-all shadow-xl" data-aos="zoom-in" data-aos-delay="600">
+                    <img src="fremer.png" alt="Framer Logo" class="h-12 w-12 object-contain">
+                    <h3 class="text-[10px] font-bold uppercase tracking-wider text-zinc-300">Framer</h3>
+                </div>
+            </div>
+        </div>
+    </section>
+
+            <div class="mt-10 flex flex-wrap justify-center gap-6">
+                <div class="flex items-center gap-3 bg-[#f4a261]/10 border border-[#f4a261]/30 px-6 py-3 rounded-full" data-aos="fade-up">
+                    <span class="w-2 h-2 bg-[#f4a261] rounded-full animate-pulse"></span>
+                    <span class="text-xs font-bold tracking-widest uppercase">AI: Google Gemini</span>
+                </div>
+                <div class="flex items-center gap-3 bg-[#f4a261]/10 border border-[#f4a261]/30 px-6 py-3 rounded-full" data-aos="fade-up" data-aos-delay="100">
+                    <span class="w-2 h-2 bg-[#f4a261] rounded-full animate-pulse"></span>
+                    <span class="text-xs font-bold tracking-widest uppercase">Workflow: Google Flow</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="py-32 bg-zinc-950 px-6 relative overflow-hidden">
+        <div class="max-w-4xl mx-auto flex flex-col md:flex-row gap-16 items-center">
+            <div class="w-64 h-64 bg-[#f4a261] rounded-full flex-shrink-0" data-aos="zoom-in">
+                <img src="Gemini_Generated_Image_gdeuedgdeuedgdeu (1).png" class="w-full h-full object-cover rounded-full grayscale hover:grayscale-0 transition-all duration-500">
+            </div>
+            <div data-aos="fade-left">
+                <h2 class="heading-font text-5xl mb-6">Visual Artist</h2>
+                <p class="text-zinc-400 text-lg leading-relaxed mb-8">
+                    Since 2019, I've been transforming ideas into dynamic motion experiences. I specialize in After Effects and Premiere Pro to create edits that don't just look good, but drive engagement. No loading bars, no filler—just high-impact content.
+                </p>
+                <div class="flex gap-6">
+                    <a href="#" class="border border-zinc-700 px-8 py-3 rounded-full hover:border-white transition-colors">instagram</a>
+                    <a href="#" class="border border-zinc-700 px-8 py-3 rounded-full hover:border-white transition-colors">WhatsApp</a>
+                    <a href="#" class="border border-zinc-700 px-8 py-3 rounded-full hover:border-white transition-colors">linkedin</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="py-10 text-center text-zinc-600 text-[10px] tracking-[0.4em] uppercase">
+        Built by JEEVAN © 2026
+    </footer>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({ duration: 1000, once: false, mirror: true });
+
+        const light = document.getElementById('mouse-light');
+        window.addEventListener('mousemove', e => {
+            light.style.setProperty('--x', e.clientX + 'px');
+            light.style.setProperty('--y', e.clientY + 'px');
+        });
+
+        const cards = document.querySelectorAll('.video-card');
+        let activeVideo = null;
+
+        const stopActive = () => {
+    if (!activeVideo) return;
+
+    activeVideo.pause();
+    activeVideo.currentTime = 0; // ✅ reset video
+
+    const activeCard = activeVideo.closest('.video-card');
+    if (activeCard) {
+        activeCard.classList.remove('is-playing');
+        activeCard.classList.remove('is-paused');
+    }
+
+    activeVideo = null;
+};
+        const loadVideo = video => {
+            if (video.dataset.loaded) return;
+            const src = video.getAttribute('data-src');
+            const source = video.querySelector('source');
+            if (src) {
+                if (source && !source.getAttribute('src')) {
+                    source.setAttribute('src', src);
+                }
+                if (!video.src) {
+                    video.src = src;
+                }
+                video.preload = 'none';
+                video.load();
+            }
+            video.dataset.loaded = 'true';
+        };
+
+        const setPlayingState = (card, video, playing) => {
+    // ✅ stop previous video
+    if (playing && activeVideo && activeVideo !== video) {
+        stopActive();
+    }
+
+    if (playing) {
+        card.classList.remove('is-paused');
+        card.classList.add('is-playing');
+        video.play().catch(console.warn);
+        activeVideo = video;
+    } else {
+        card.classList.remove('is-playing');
+        card.classList.add('is-paused');
+        video.pause();
+        if (activeVideo === video) activeVideo = null;
+    }
+};
+
+        cards.forEach(card => {
+            const video = card.querySelector('.preview-video');
+            const skeleton = card.querySelector('.video-skeleton');
+            let muteButton = card.querySelector('.mute-toggle');
+
+            if (!muteButton) {
+                muteButton = document.createElement('button');
+                muteButton.className = 'mute-toggle';
+                muteButton.type = 'button';
+                muteButton.setAttribute('aria-label', 'Unmute video');
+                muteButton.textContent = '🔇';
+                card.appendChild(muteButton);
+            }
+
+            if (!video) return;
+            loadVideo(video);
+            video.muted = true;
+            video.playsInline = true;
+            video.style.pointerEvents = 'none';
+
+            video.addEventListener('loadeddata', () => {
+                if (skeleton) skeleton.style.opacity = 0;
+                card.classList.add('is-ready');
+            });
+
+            video.addEventListener('playing', () => {
+                if (skeleton) skeleton.style.opacity = '0';
+                card.classList.remove('is-paused');
+                card.classList.add('is-playing');
+            });
+
+            video.addEventListener('pause', () => {
+                card.classList.remove('is-playing');
+                card.classList.add('is-paused');
+            });
+
+            video.addEventListener('waiting', () => {
+                if (skeleton) skeleton.style.opacity = '1';
+            });
+
+            card.addEventListener('click', event => {
+                if (event.target.closest('.icon-btn')) return;
+                if (activeVideo && activeVideo !== video) stopActive();
+                if (video.paused || video.ended) {
+                    setPlayingState(card, video, true);
+                } else {
+                    setPlayingState(card, video, false);
+                }
+            });
+
+            muteButton?.addEventListener('click', event => {
+                event.stopPropagation();
+                video.muted = !video.muted;
+                muteButton.textContent = video.muted ? '🔇' : '🔊';
+                muteButton.setAttribute('aria-label', video.muted ? 'Unmute video' : 'Mute video');
+            });
+
+            card.addEventListener('touchstart', () => {
+                if (activeVideo && activeVideo !== video) stopActive();
+            });
+
+            const observer = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        loadVideo(video);
+                    }
+                });
+            }, { threshold: 0.25 });
+
+            observer.observe(card);
+        });
+
+        document.addEventListener('scroll', () => {
+            if (activeVideo) {
+                const rect = activeVideo.getBoundingClientRect();
+                if (rect.bottom < 0 || rect.top > window.innerHeight) stopActive();
+            }
+        }, { passive: true });
+    </script>
+</body>
+</html>
