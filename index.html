@@ -172,14 +172,15 @@ new
 
         /* Mobile adjust */
         @media (max-width: 768px) {
-            .video-card:hover {
-                transform: none;
-            }
+    .video-card {
+        margin-left: auto;
+        margin-right: auto;
+    }
 
-            .video-card {
-                border-width: 4px;
-            }
-        }
+    .grid {
+        justify-items: center;
+    }
+}
     </style>
 </head>
 <body>
@@ -205,7 +206,7 @@ new
         <div class="absolute bottom-10 animate-bounce text-[#f4a261]">↓</div>
     </section>
 
-    <section id="works" class="py-20 px-6 max-w-6xl mx-auto relative z-10">
+    <section id="works" class="py-20 px-4 md:px-6 max-w-6xl mx-auto relative z-10">
         <h2 class="heading-font text-4xl mb-12 border-l-8 border-[#f4a261] pl-6" data-aos="fade-right">Vertical Edits</h2>
         
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-5 mb-24 justify-items-center">
