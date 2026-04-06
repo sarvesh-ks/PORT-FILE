@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>JEEVAN | Motion Portfolio</title>
@@ -18,6 +19,10 @@
             background: radial-gradient(600px circle at var(--x) var(--y), rgba(244, 162, 97, 0.08), transparent 80%);
             z-index: 0; pointer-events: none;
         }
+
+        .font-bebas {
+  font-family: 'Bebas Neue', sans-serif;
+}
 
         /* Video card base */
         .video-card {
@@ -135,6 +140,10 @@
             visibility: hidden;
         }
 
+        h1 {
+  text-shadow: 0 0 20px rgba(244,162,97,0.25);
+}
+
         .mute-toggle {
             position: absolute;
             top: 0.75rem;
@@ -225,7 +234,7 @@
 
     <section id="works" class="py-20 px-4 md:px-6 max-w-6xl mx-auto relative z-10">
 
-        <h1 class="text-5xl md:text-6xl font-semibold text-white text-center tracking-tight mb-10 animate-fadeUp">My Best Works</h1>
+        <h1 class="text-5xl md:text-6xl text-center tracking-[3px] mb-10 animate-fadeUp font-bebas bg-gradient-to-r from-[#f4a261] to-[#e76f51] bg-clip-text text-transparent">MY BEST WORKS</h1>
         <h2 class="heading-font text-4xl mb-12 border-l-8 border-[#f4a261] pl-6" data-aos="fade-right">Vertical Edits</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-5 mb-24 justify-items-center">
     <div class="video-card w-full max-w-[320px] md:max-w-none bg-zinc-900 rounded-3xl overflow-hidden aspect-[9/16] h-[500px] md:h-[600px] relative border-[6px] border-[#f4a261] shadow-2xl" data-aos="fade-up">
