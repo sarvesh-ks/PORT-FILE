@@ -49,48 +49,66 @@
             opacity: 1;
         }
 
-        .tool-group {
-            border: 2px solid rgba(244,162,97,0.4);
-            border-radius: 2rem;
-            padding: 1.5rem;
-            background: radial-gradient(circle at top left, rgba(244,162,97,0.15), rgba(15,15,20,0.75) 60%);
-            backdrop-filter: blur(12px);
-            box-shadow: 0 20px 40px rgba(0,0,0,0.52);
-            transition: border-color 0.3s ease, transform 0.3s ease;
-        }
+        .tool {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  position: relative;
+}
 
-        .tool-group:hover {
-            border-color: rgba(244,162,97,0.7);
-            transform: translateY(-2px);
-        }
+/* Icon */
+.tool img {
+  width: 30px;
+  height: 30px;
+  opacity: 0.85;
+  transition: all 0.3s ease;
+}
 
-        .tools-grid {
-            gap: 1rem;
-        }
+/* Label */
+.tool span {
+  font-size: 10px;
+  color: #a1a1aa;
+  letter-spacing: 0.08em;
+}
 
-        .tool-card,
-        .tools-grid > div {
-            border: none;
-            box-shadow: 0 8px 22px rgba(0,0,0,0.35);
-            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-        }
+/* ✨ Hover (premium feel) */
+.tool:hover {
+  transform: translateY(-6px) scale(1.05);
+  border-color: rgba(244,162,97,0.7);
+  background: rgba(255,255,255,0.06);
+}
 
-        .tool-card:hover,
-        .tools-grid > div:hover {
-            transform: translateY(-5px);
-            border-color: rgba(244,162,97,0.85);
-            box-shadow: 0 18px 34px rgba(0,0,0,0.55);
-        }
+.tool:hover img {
+  transform: scale(1.15);
+  opacity: 1;
+}
 
-        .tool-card img,
-        .tools-grid > div img {
-            transition: transform 0.25s ease;
-        }
+.tool:hover span {
+  color: #fff;
+}
 
-        .tool-card:hover img,
-        .tools-grid > div:hover img {
-            transform: scale(1.08) rotate(1deg);
-        }
+/* 🔥 subtle glow */
+.tool::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background: radial-gradient(circle, rgba(244,162,97,0.15), transparent 70%);
+  opacity: 0;
+  transition: 0.3s;
+}
+
+.tool:hover::after {
+  opacity: 1;
+}
 
         .placeholder-img,
         .video-skeleton {
@@ -275,64 +293,71 @@
 
     </section>
 
-    <section class="py-20 px-6 relative z-10" id="tools">
-        <section class="py-20 px-6 relative z-10 bg-zinc-950/50">
-        <div class="max-w-6xl mx-auto tool-group">
-            <div class="flex items-center justify-between gap-4 mb-8">
-                <h2 class="heading-font text-3xl text-center md:text-left border-l-8 border-[#f4a261] pl-6" data-aos="fade-right">Technical Arsenal</h2>
-                <span class="text-xs uppercase tracking-widest font-bold text-[#f4a261] bg-[#f4a261]/10 px-3 py-1 rounded-full shadow-sm">Trusted Toolkit</span>
-            </div>
-            
-            <div class="tools-grid grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
-                
-                <div class="bg-zinc-900 p-6 rounded-2xl flex flex-col items-center justify-center gap-3 hover:border-[#f4a261] hover:-translate-y-1 transition-all shadow-xl" data-aos="zoom-in">
-                    <img src="Adobe_After_Effects_CC_2026_icon.svg.png" alt="After Effects Logo" class="h-12 w-12 object-contain">
-                    <h3 class="text-[10px] font-bold uppercase tracking-wider text-zinc-300">After Effects</h3>
-                </div>
+    <section class="py-24 px-6" id="tools">
+  <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-16 items-start">
 
-                <div class="bg-zinc-900 p-6 rounded-2xl flex flex-col items-center justify-center gap-3 hover:border-[#f4a261] hover:-translate-y-1 transition-all shadow-xl" data-aos="zoom-in" data-aos-delay="100">
-                    <img src="pr.png" alt="Premiere Pro Logo" class="h-12 w-12 object-contain">
-                    <h3 class="text-[10px] font-bold uppercase tracking-wider text-zinc-300">Premiere Pro</h3>
-                </div>
+    <!-- LEFT SIDE -->
+    <div>
+      <p class="text-sm text-[#f4a261] tracking-widest mb-4">TOOLKIT</p>
+      <h2 class="text-4xl md:text-5xl font-semibold leading-tight text-white">
+        Technical<br>Arsenal
+      </h2>
+      <p class="text-zinc-400 mt-4 text-sm max-w-sm">
+        Tools I use to craft high-quality edits and motion visuals.
+      </p>
+    </div>
 
-                <div class="bg-zinc-900 p-6 rounded-2xl flex flex-col items-center justify-center gap-3 hover:border-[#f4a261] hover:-translate-y-1 transition-all shadow-xl" data-aos="zoom-in" data-aos-delay="100">
-                    <img src="DaVinci_Resolve_Studio.png" alt="Premiere Pro Logo" class="h-12 w-12 object-contain">
-                    <h3 class="text-[10px] font-bold uppercase tracking-wider text-zinc-300">Davinci Resolve</h3>
-                </div>
+    <!-- RIGHT SIDE -->
+    <div class="grid grid-cols-3 sm:grid-cols-4 gap-4">
 
-                <div class="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl flex flex-col items-center justify-center gap-3 hover:border-[#f4a261] hover:-translate-y-1 transition-all shadow-xl" data-aos="zoom-in" data-aos-delay="100">
-                    <img src="6834b114e10892cb5f71bf4d_capcut-logo.png" alt="Premiere Pro Logo" class="h-12 w-12 object-contain">
-                    <h3 class="text-[10px] font-bold uppercase tracking-wider text-zinc-300">Capcut</h3>
-                </div>
+      <div class="tool">
+        <img src="Adobe_After_Effects_CC_2026_icon.svg.png">
+        <span>Ae</span>
+      </div>
 
-                <div class="bg-zinc-900 p-6 rounded-2xl flex flex-col items-center justify-center gap-3 hover:border-[#f4a261] hover:-translate-y-1 transition-all shadow-xl" data-aos="zoom-in" data-aos-delay="200">
-                    <img src="adobe-photoshop-logo-2015-2019.png" alt="Photoshop Logo" class="h-12 w-12 object-contain">
-                    <h3 class="text-[10px] font-bold uppercase tracking-wider text-zinc-300">Photoshop</h3>
-                </div>
+      <div class="tool">
+        <img src="pr.png">
+        <span>Pr</span>
+      </div>
 
-                <div class="bg-zinc-900 p-6 rounded-2xl flex flex-col items-center justify-center gap-3 hover:border-[#f4a261] hover:-translate-y-1 transition-all shadow-xl" data-aos="zoom-in" data-aos-delay="300">
-                    <img src="canvaaaaa.png" alt="Canva Logo" class="h-12 w-12 object-contain">
-                    <h3 class="text-[10px] font-bold uppercase tracking-wider text-zinc-300">Canva</h3>
-                </div>
+      <div class="tool">
+        <img src="DaVinci_Resolve_Studio.png">
+        <span>DaVinci</span>
+      </div>
 
-                <div class="bg-zinc-900 p-6 rounded-2xl flex flex-col items-center justify-center gap-3 hover:border-[#f4a261] hover:-translate-y-1 transition-all shadow-xl" data-aos="zoom-in" data-aos-delay="400">
-                    <img src="Figma-Logo.png" alt="Figma Logo" class="h-12 w-12 object-contain">
-                    <h3 class="text-[10px] font-bold uppercase tracking-wider text-zinc-300">Figma</h3>
-                </div>
+      <div class="tool">
+        <img src="6834b114e10892cb5f71bf4d_capcut-logo.png">
+        <span>CapCut</span>
+      </div>
 
-                <div class="bg-zinc-900 p-6 rounded-2xl flex flex-col items-center justify-center gap-3 hover:border-[#f4a261] hover:-translate-y-1 transition-all shadow-xl" data-aos="zoom-in" data-aos-delay="500">
-                    <img src="illlll.png" alt="Illustrator Logo" class="h-12 w-12 object-contain">
-                    <h3 class="text-[10px] font-bold uppercase tracking-wider text-zinc-300">Illustrator</h3>
-                </div>
+      <div class="tool">
+        <img src="adobe-photoshop-logo-2015-2019.png">
+        <span>Ps</span>
+      </div>
 
-                <div class="bg-zinc-900 p-6 rounded-2xl flex flex-col items-center justify-center gap-3 hover:border-[#f4a261] hover:-translate-y-1 transition-all shadow-xl" data-aos="zoom-in" data-aos-delay="600">
-                    <img src="fremer.png" alt="Framer Logo" class="h-12 w-12 object-contain">
-                    <h3 class="text-[10px] font-bold uppercase tracking-wider text-zinc-300">Framer</h3>
-                </div>
-            </div>
-        </div>
-    </section>
+      <div class="tool">
+        <img src="canvaaaaa.png">
+        <span>Canva</span>
+      </div>
 
+      <div class="tool">
+        <img src="Figma-Logo.png">
+        <span>Figma</span>
+      </div>
+
+      <div class="tool">
+        <img src="illlll.png">
+        <span>Ai</span>
+      </div>
+
+      <div class="tool">
+        <img src="fremer.png">
+        <span>Framer</span>
+      </div>
+
+    </div>
+  </div>
+</section>
             <div class="mt-10 flex flex-wrap justify-center gap-6">
                 <div class="flex items-center gap-3 bg-[#f4a261]/10 border border-[#f4a261]/30 px-6 py-3 rounded-full" data-aos="fade-up">
                     <span class="w-2 h-2 bg-[#f4a261] rounded-full animate-pulse"></span>
